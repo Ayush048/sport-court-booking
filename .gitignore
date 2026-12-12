@@ -1,5 +1,28 @@
 node_modules/
 dist/
-data/
-.env
 .DS_Store
+
+# Local configuration and deployment credentials
+.env
+.env.*
+!.env.example
+.vercel/
+.npmrc
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+
+# Local booking data, SQLite journals and database dumps
+data/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.dump
+
+# Local logs may include request or connection details
+*.log
