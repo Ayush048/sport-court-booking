@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
 
-const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
 const insert = `INSERT INTO bookings (id, court_id, starts_at, player_name)
   VALUES ($1, $2, $3, $4) ON CONFLICT (court_id, starts_at) DO NOTHING RETURNING id`;
 const list = 'SELECT starts_at FROM bookings WHERE court_id = $1 AND starts_at >= $2 AND starts_at < $3';
@@ -22,18 +21,23 @@ export interface Store {
   close(): Promise<void>;
 }
 
+export function postgresStore(sql: ReturnType<typeof postgres>): Store {
+  return {
+    async bookings() { return await sql.unsafe<Booking[]>(allBookings); },
+    async reserve(...values) { return (await sql.unsafe(insert, values)).length === 1; },
+    async occupied(...values) {
+      return (await sql.unsafe(list, values)).map(row => String(row.starts_at));
+    },
+    async close() { await sql.end(); }
+  };
+}
+
 export async function openStore(location: string, databaseUrl?: string): Promise<Store> {
+  const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
   if (databaseUrl) {
     const sql = postgres(databaseUrl);
     await sql.unsafe(schema);
-    return {
-      async bookings() { return await sql.unsafe<Booking[]>(allBookings); },
-      async reserve(...values) { return (await sql.unsafe(insert, values)).length === 1; },
-      async occupied(...values) {
-        return (await sql.unsafe(list, values)).map(row => String(row.starts_at));
-      },
-      async close() { await sql.end(); }
-    };
+    return postgresStore(sql);
   }
   const { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(location);

@@ -63,3 +63,10 @@ npm run test:postgres
 ```
 
 The test creates and removes a uniquely named database using the local Compose account. To use another test server, set `TEST_DATABASE_URL` to a maintenance database whose account can create databases. The [release verification table](SPEC.md#release-verification) includes the keyboard walkthrough and verification status.
+
+## Deploy on Vercel with Neon
+
+1. Import the repository using the Vite preset, build command `npm run build`, and output directory `dist`.
+2. Connect a Neon database to the Vercel project with Production enabled. The function reads the pooled `DATABASE_URL` from the server environment.
+3. Open the Neon SQL Editor on the connected production branch and database. Run [server/schema.sql](server/schema.sql) once to create the bookings table and its unique constraint. Run it on any separate preview database too.
+4. Deploy the commit containing `api/index.ts` and `vercel.json`. Open `/api/courts/clay-01/slots` and check for a JSON array with twelve slots. Book with a demo name at `/book` and verify the reservation in `/admin/bookings`.
