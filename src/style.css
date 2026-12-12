@@ -1,0 +1,52 @@
+@import "tailwindcss" source("./");
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --color-background: var(--bg); --color-foreground: var(--ink);
+  --color-card: var(--panel); --color-card-foreground: var(--ink);
+  --color-primary: var(--ink); --color-primary-foreground: var(--panel);
+  --color-secondary: var(--wash); --color-secondary-foreground: var(--ink);
+  --color-muted: var(--wash); --color-muted-foreground: var(--quiet);
+  --color-accent: var(--wash); --color-accent-foreground: var(--ink);
+  --color-input: var(--line); --color-border: var(--line); --color-ring: var(--focus);
+  --color-destructive: var(--error);
+}
+:root { --bg:#fafafa; --panel:#fff; --ink:#171717; --quiet:#616161; --wash:#efefed; --line:#d8d8d5; --focus:#a24e2e; --error:#a83423; font-family:'DM Sans Variable', sans-serif; }
+.dark { --bg:#111; --panel:#1b1b1b; --ink:#fafafa; --quiet:#b5b5b5; --wash:#303030; --line:#444; --focus:#f3a178; --error:#ffac99; }
+@layer base { * { border-color:var(--line) } body { background:var(--bg); color:var(--ink) } button:enabled,select { cursor:pointer } }
+.shell { width:min(1160px,100%); padding-inline:clamp(18px,4vw,55px); margin:auto }
+main.shell { padding-bottom:60px }
+.mast { background:var(--panel); border-bottom:1px solid var(--line) }
+.navbar { display:flex; align-items:center; gap:28px; min-height:70px; padding-block:12px }
+.brand { display:inline-flex; align-items:center; gap:9px; font-size:24px; font-weight:800; letter-spacing:-1.5px }
+.ball-logo { background:#ce673e; border-radius:50%; width:25px; height:25px; position:relative; overflow:hidden; transform:rotate(35deg) }
+.ball-logo:before,.ball-logo:after { content:''; position:absolute; width:21px; height:32px; top:-3px; border:2px solid #fff; border-radius:50% }
+.ball-logo:before { left:-13px } .ball-logo:after { right:-13px }
+nav { display:flex; gap:4px } .theme-control { display:flex; align-items:center; gap:8px; margin-left:auto } .theme-control >svg { width:16px }
+.hero { margin-top:25px; isolation:isolate; min-height:265px; position:relative; display:flex; align-items:flex-end; overflow:hidden; border-radius:14px 14px 0 0; background:#352415; color:white }
+.hero:before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(88deg,#19140cf0 1%,#20160bc4 29%,#20160b00 72%), url('/images/tennis.jpg') center 49% / cover }
+.hero-copy { padding:clamp(23px,4vw,45px) } .court-badge { background:#19171380; color:white; border-color:#ffffff70; font-size:11px; letter-spacing:.09em; text-transform:uppercase }
+h1, h2 { line-height:1.03; margin:0 }
+.hero h1,.admin h1 { font-family:'Barlow Condensed',sans-serif; font-weight:700; text-transform:uppercase; font-size:clamp(52px,7.5vw,96px); letter-spacing:-.03em }
+.hero h1 { margin:10px 0 } .hero-copy p { color:#fff; font-size:15px }
+.facts { display:flex; flex-wrap:wrap; gap:8px 22px; background:var(--panel); border:1px solid var(--line); border-radius:0 0 14px 14px; padding:14px 22px; font-size:13px }
+.facts span,.eyebrow { display:inline-flex; align-items:center; gap:8px } .facts svg,.eyebrow svg { width:15px; height:15px }
+.layout { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:clamp(22px,4vw,46px); margin-top:33px; align-items:start }
+.eyebrow { font-size:10px; text-transform:uppercase; font-weight:750; color:var(--quiet); letter-spacing:.14em; margin-bottom:12px }
+h2 { font-size:clamp(23px,2.6vw,34px); font-weight:650; letter-spacing:-.05em }
+.sub,.count,.receipt p,.empty { font-size:14px; line-height:1.5; color:var(--quiet); margin:10px 0 18px }
+.slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.slot { display:flex; flex-direction:column; align-items:flex-start; gap:0; height:auto; padding:11px 12px; background:var(--panel); border:1px solid var(--line); border-radius:8px }
+.slot strong { font-size:15px } .slot small { font-size:11px; color:var(--quiet) }
+.slot[aria-pressed=true] { background:var(--ink); color:var(--panel) } .slot[aria-pressed=true] small { color:var(--panel) }
+.slot:disabled { opacity:.8; background:var(--wash); color:var(--quiet) }
+.reservation { border-top:3px solid var(--ink) } .reservation form { display:grid; gap:10px }
+.reservation .eyebrow,.reservation .sub { margin:0 0 6px }
+.reservation label { margin:8px 0 0 }
+.confirm { width:100%; justify-content:space-between } .receipt svg { width:26px; margin-bottom:12px }
+.receipt code { overflow-wrap:anywhere; user-select:all; color:var(--ink) }.notice:empty { display:none }
+.admin { padding-top:clamp(26px,5vw,62px) } .admin h1 { font-size:clamp(48px,6vw,78px) } .admin >.sub { margin-bottom:28px }
+.register { min-width:0 } .register-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+.search { position:relative; max-width:340px; margin:20px 0 14px } .search svg { position:absolute; width:15px; top:6px; left:10px; color:var(--quiet) } .search input { padding-left:32px }
+.empty { text-align:center; padding:16px }
+@media(max-width:760px) { .layout { grid-template-columns:1fr } .hero { min-height:220px } }
+@media(max-width:550px) { .navbar { flex-wrap:wrap; gap:8px; } nav { order:3; width:100% } .slots { grid-template-columns:repeat(3,minmax(0,1fr)) } .hero { margin-top:16px; min-height:200px } .facts { gap:8px 12px; padding:12px; font-size:12px } .facts span { gap:4px } .layout { margin-top:24px } }

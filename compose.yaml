@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: court
+      POSTGRES_PASSWORD: court
+      POSTGRES_DB: court
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - court-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U court -d court"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  court-data:

@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Courtside browser acceptance</title>
+<h1>Booking recovery at 375 pixels</h1>
+<p id="result" role="status">Running checks…</p>
+<iframe title="Court booking under test" style="width:375px;height:640px;border:0"></iframe>
+<script>
+(async () => {
+  const frame = document.querySelector('iframe');
+  const rows = Array.from({length: 12}, (_, i) => ({
+    start: new Date(Date.UTC(2026, 11, 6, 1 + i, 30)).toISOString(), booked: false
+  }));
+  let reads = 0;
+  let writes = 0;
+  let failRefresh = false;
+  const page = frame.contentDocument;
+  page.body.innerHTML = '<div id="root"></div>';
+  const stylesheet = page.createElement('link');
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = new URL('../dist/app.css', document.URL);
+  page.head.append(stylesheet);
+  frame.contentWindow.fetch = async (url, options) => {
+    if (url === '/api/courts/clay-01/slots') {
+      reads++;
+      if (reads === 1 || failRefresh) throw Error('Schedule offline');
+      return Response.json(rows);
+    }
+    if (url !== '/api/bookings' || options.method !== 'POST') throw Error('Unexpected request');
+    writes++;
+    const input = JSON.parse(options.body);
+    rows.find(slot => slot.start === input.start).booked = true;
+    failRefresh = true;
+    throw Error('Lost the reply after the database committed');
+  };
+  const script = page.createElement('script');
+  script.src = new URL('../dist/app.js', document.URL);
+  page.body.append(script);
+  async function waitFor(check, description) {
+    for (let i = 0; i < 200; i++) {
+      if (check()) return;
+      await new Promise(resolve => setTimeout(resolve, 25));
+    }
+    throw Error(description);
+  }
+  const find = selector => page.querySelector(selector);
+  await waitFor(() => find('.link'), 'Missing initial retry button. Build the app before opening this file.');
+  find('.link').click();
+  await waitFor(() => page.querySelectorAll('.slot').length === 12, 'Retry did not restore sessions');
+  if (page.documentElement.scrollWidth > frame.clientWidth) throw Error('Horizontal overflow');
+  find('.slot').click();
+  const player = find('#player');
+  const setter = Object.getOwnPropertyDescriptor(frame.contentWindow.HTMLInputElement.prototype, 'value').set;
+  setter.call(player, 'Asha');
+  player.dispatchEvent(new frame.contentWindow.Event('input', {bubbles:true}));
+  await waitFor(() => !find('.confirm').disabled, 'Cannot submit selection');
+  find('.confirm').click();
+  await waitFor(() => find('.notice').textContent.includes('Could not confirm') && find('.link'), 'Missing uncertain outcome or retry');
+  if (find('.slot') || !find('.confirm').disabled) throw Error('Stale schedule is bookable');
+  failRefresh = false;
+  rows.forEach(slot => {slot.booked = true;});
+  find('.link').click();
+  await waitFor(() => find('.count')?.textContent.includes('All sessions are booked'), 'Missing fully booked state');
+  if (writes !== 1 || reads !== 4 || find('.slot:enabled') || find('.receipt')) throw Error('Unexpected request or booking state');
+  document.querySelector('#result').textContent = 'Passed · load retry, lost booking reply, failed refresh, fully booked day and narrow layout. One POST, four schedule reads.';
+})().catch(error => {document.querySelector('#result').textContent = 'Failed · ' + error.message;});
+</script>
