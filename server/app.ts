@@ -29,6 +29,7 @@ export function createApp(store: Store) {
       res.status(413).json({ code: 'REQUEST_TOO_LARGE', message: 'The booking request is too large.' });
       return;
     }
+    console.error('API request failed', error);
     res.status(500).json({ code: 'SERVICE_ERROR', message: 'Service unavailable. Please refresh the schedule.' });
   };
   app.use('/api', handleApiError);

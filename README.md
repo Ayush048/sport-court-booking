@@ -42,7 +42,7 @@ The app creates the table on startup. PostgreSQL stores reservations in its own 
 
 1. React calls `GET /api/courts/clay-01/slots` to render the venue schedule. See `src/BookingPage.tsx`.
 2. The form sends the court ID, session start in UTC, and player name to `POST /api/bookings`. In `server/booking.ts`, the server validates the requested time against the venue schedule.
-3. In `server/store.ts`, one SQL insert attempts to claim the session. The unique constraint in `server/schema.sql` covers the court ID and start time. This works because every session lasts one hour and starts on a predefined boundary.
+3. In `server/store.ts`, one SQL insert attempts to claim the session. The unique constraint in `server/schema.ts` covers the court ID and start time. This works because every session lasts one hour and starts on a predefined boundary.
 4. A successful insert returns a reservation ID and HTTP 201. A competing insert returns no row, so the API responds with HTTP 409. React refreshes the schedule after the attempt.
 
 ## Try the race yourself
@@ -67,6 +67,5 @@ The test creates and removes a uniquely named database using the local Compose a
 ## Deploy on Vercel with Neon
 
 1. Import the repository using the Vite preset, build command `npm run build`, and output directory `dist`.
-2. Connect a Neon database to the Vercel project with Production enabled. The function reads the pooled `DATABASE_URL` from the server environment.
-3. Open the Neon SQL Editor on the connected production branch and database. Run [server/schema.sql](server/schema.sql) once to create the bookings table and its unique constraint. Run it on any separate preview database too.
-4. Deploy the commit containing `api/index.ts` and `vercel.json`. Open `/api/courts/clay-01/slots` and check for a JSON array with twelve slots. Book with a demo name at `/book` and verify the reservation in `/admin/bookings`.
+2. Connect a Neon database to the Vercel project with Production enabled. The function reads the pooled `DATABASE_URL` from the server environment and applies [server/schema.ts](server/schema.ts) itself, so preview and production databases need no manual setup.
+3. Deploy the commit containing `api/index.ts` and `vercel.json`. Open `/api/courts/clay-01/slots` and check for a JSON array with twelve slots. Book with a demo name at `/book` and verify the reservation in `/admin/bookings`.

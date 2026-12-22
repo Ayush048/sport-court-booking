@@ -26,3 +26,5 @@ data/
 
 # Local logs may include request or connection details
 *.log
+.vercel
+.env*

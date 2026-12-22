@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
+import { schema } from './schema.ts';
 
 const insert = `INSERT INTO bookings (id, court_id, starts_at, player_name)
   VALUES ($1, $2, $3, $4) ON CONFLICT (court_id, starts_at) DO NOTHING RETURNING id`;
@@ -21,11 +21,22 @@ export interface Store {
   close(): Promise<void>;
 }
 
+// Serverless instances start cold against a database that may never have been migrated,
+// so every instance applies the idempotent schema once before its first query.
 export function postgresStore(sql: ReturnType<typeof postgres>): Store {
+  let ready: Promise<unknown> | undefined;
+  const migrated = async () => {
+    ready ??= sql.unsafe(schema).catch(error => { ready = undefined; throw error; });
+    await ready;
+  };
   return {
-    async bookings() { return await sql.unsafe<Booking[]>(allBookings); },
-    async reserve(...values) { return (await sql.unsafe(insert, values)).length === 1; },
+    async bookings() { await migrated(); return await sql.unsafe<Booking[]>(allBookings); },
+    async reserve(...values) {
+      await migrated();
+      return (await sql.unsafe(insert, values)).length === 1;
+    },
     async occupied(...values) {
+      await migrated();
       return (await sql.unsafe(list, values)).map(row => String(row.starts_at));
     },
     async close() { await sql.end(); }
@@ -33,12 +44,7 @@ export function postgresStore(sql: ReturnType<typeof postgres>): Store {
 }
 
 export async function openStore(location: string, databaseUrl?: string): Promise<Store> {
-  const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
-  if (databaseUrl) {
-    const sql = postgres(databaseUrl);
-    await sql.unsafe(schema);
-    return postgresStore(sql);
-  }
+  if (databaseUrl) return postgresStore(postgres(databaseUrl));
   const { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(location);
   db.exec('PRAGMA busy_timeout = 5000');
